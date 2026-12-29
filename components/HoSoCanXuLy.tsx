@@ -34,7 +34,6 @@ export default function HoSoCanXuLy({ D, ma }: { D: DuLieu; ma: string }) {
       <h2>Hồ sơ cần xử lý ngay</h2>
       <p className="mo" id="cbMo" ref={dau}>
         Tính đến {vn(D.homNay)}: quá hạn {s.quaHan}, đến hạn hôm nay {s.homNay}, sắp đến hạn {s.sap}.
-        {!D.lanhDao && ' Muốn nhắc cán bộ qua Zalo: bấm Đổi mã rồi nhập mã lãnh đạo.'}
       </p>
       <p id="tbNhac" role="status" className={tb.loi ? 'loi' : ''}>{tb.chu}</p>
       <div className="cuon khungCb">

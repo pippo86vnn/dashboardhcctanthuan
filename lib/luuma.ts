@@ -1,6 +1,6 @@
-/** Mặc định chỉ nhớ mã đến khi đóng tab. Chọn "Ghi nhớ" thì lưu trên máy đó. */
-const KHOA = 'dieuhanh-ma';
+/** Phiên đăng nhập chỉ giữ đến khi đóng tab, không lưu lâu dài trên máy. */
+const KHOA = 'dieuhanh-phien';
 const thu = <T,>(f: () => T, macDinh: T): T => { try { return f(); } catch { return macDinh; } };
-export const docMa = () => thu(() => sessionStorage.getItem(KHOA) || localStorage.getItem(KHOA) || '', '');
-export const xoaMa = () => thu(() => { sessionStorage.removeItem(KHOA); localStorage.removeItem(KHOA); }, undefined);
-export const luuMa = (ma: string, lau: boolean) => thu(() => { (lau ? localStorage : sessionStorage).setItem(KHOA, ma); }, undefined);
+export const docPhien = () => thu(() => { localStorage.removeItem('dieuhanh-ma'); sessionStorage.removeItem('dieuhanh-ma'); return sessionStorage.getItem(KHOA) || ''; }, ''); // dọn mã truy cập của bản cũ
+export const xoaPhien = () => thu(() => sessionStorage.removeItem(KHOA), undefined);
+export const luuPhien = (p: string) => thu(() => sessionStorage.setItem(KHOA, p), undefined);

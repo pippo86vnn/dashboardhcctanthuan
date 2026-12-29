@@ -18,10 +18,10 @@ export default function TongQuan({ D }: { D: DuLieu }) {
     ['Còn tồn cuối kỳ', so(c.ton), 'trong đó quá hạn ' + so(c.tonQH), c.tonQH > 0 ? ' xau' : ''],
     ['Có kết quả, chờ dân nhận', so(D.choNhan), 'tính đến hôm nay', ' cho'],
     ['Bản sao y, chứng thực', so(D.chungThuc), 'trong kỳ', ''],
-    ['Phí, lệ phí (đồng)', so(c.phi), 'theo ngày nhận hồ sơ', ''],
   ];
+  if (c.phi !== null) o.push(['Phí, lệ phí (đồng)', so(c.phi), 'theo ngày nhận hồ sơ', '']); // máy chủ chỉ gửi số tiền cho lãnh đạo
   return (
-    <section className="luoi" id="tongQuan" style={{ marginBottom: 16 }}>
+    <section className={o.length === 5 ? 'luoi nam' : 'luoi'} id="tongQuan" style={{ marginBottom: 16 }}>
       {o.map(([ten, soLieu, phu, lop], i) => (
         <div key={ten} className={'o' + lop}>
           <div className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={HINH[i]} /></svg></div>

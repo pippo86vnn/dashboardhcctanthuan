@@ -5,7 +5,7 @@ export default function DongCanSua({ ds, tong }: { ds: DongLoi[]; tong: number }
   return (
     <section className="the" id="khLoi">
       <h2>Dòng nhập liệu cần sửa</h2>
-      <p className="mo">Có {tong} dòng{tong > ds.length ? `, hiện ${ds.length} dòng đầu` : ''}. Số dòng là số dòng trong trang HoSo của bảng.</p>
+      <p className="mo">Có {tong} dòng{tong > ds.length ? `, hiện ${ds.length} dòng đầu` : ''}. Sửa ở phần Nhập hồ sơ, mục Cần sửa.</p>
       <div className="cuon">
         <table>
           <thead><tr><th className="so">Dòng</th><th>Mã hồ sơ</th><th>Cán bộ</th><th>Cần sửa</th></tr></thead>

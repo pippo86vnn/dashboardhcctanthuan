@@ -1,16 +1,36 @@
 export interface YeuCau { tu?: string; den?: string; phong?: string }
 export interface ChiSo { ten: string; tyLe: number | null; tu: number; mau: number; donVi: string; mucTieu: number | null }
 export interface HoSo { dong: number; ma: string; thuTuc: string; phong: string; canBo: string; hen: string; tre: number; loai: 'Quá hạn' | 'Hôm nay' | 'Sắp đến hạn' }
-export interface DongNhom { ten: string; tonDau: number; nhan: number; xong: number; dungHan: number; quaHan: number; ton: number; tonQH: number; phi: number }
+/** phi là null khi tài khoản không được xem tổng phí, lệ phí (máy chủ không gửi số). nguoi: tên cán bộ ở quầy đó, chỉ có trong bảng theo quầy. */
+export interface DongNhom { ten: string; nguoi?: string[]; tonDau: number; nhan: number; xong: number; dungHan: number; quaHan: number; ton: number; tonQH: number; phi: number | null }
 export interface Nhom { dong: DongNhom[]; tong: DongNhom }
 export interface Diem { moc: string; nhan: number; xong: number }
 export interface XuHuong { theoThang: boolean; diem: Diem[] }
 export interface DongLoi { dong: number; ma: string; canBo: string; loi: string }
+export interface Quyen { tien: boolean; nhac: boolean; word: boolean; nhap: '' | 'minh' | 'tatCa'; taiKhoan: boolean }
+export interface Nguoi { ten: string; hoTen: string; chucVu: string; vaiTro: string; quyen: Quyen }
+/** batDau: ngày mở nhập hồ sơ khi chưa tới ngày đó, để trống khi đang nhận hồ sơ. */
 export interface DuLieu {
-  tu: string; den: string; homNay: string; luc: string; giaLap: boolean; lanhDao: boolean; phong: string[];
-  c: { nhan: number; nhanCong: number; xong: number; quaHan: number; ton: number; tonQH: number; phi: number };
+  tu: string; den: string; homNay: string; luc: string; giaLap: boolean; batDau: string; lanhDao: boolean; phong: string[]; nguoi: Nguoi;
+  c: { nhan: number; nhanCong: number; xong: number; quaHan: number; ton: number; tonQH: number; phi: number | null };
   choNhan: number; chungThuc: number; chiSo: ChiSo[]; canhBao: HoSo[]; soCanhBao: { quaHan: number; homNay: number; sap: number };
-  linhVuc: Nhom; canBo: Nhom; xuHuong: XuHuong; loi: DongLoi[]; soLoi: number;
+  linhVuc: Nhom; quay: Nhom; canBo: Nhom; xuHuong: XuHuong; loi: DongLoi[]; soLoi: number;
 }
 export interface KetQuaNhac { luc: string; canBo: string; loiXacNhan: string }
 export interface TepWord { ten: string; base64: string }
+
+export interface KetQuaVao { phien: string; nguoi: Nguoi; phaiDoi: boolean }
+export interface TaiKhoan { ten: string; hoTen: string; chucVu: string; vaiTro: string; khoa: boolean; matKhau: string; vao: string }
+
+/** Tên các ô của một hồ sơ, trùng với COT_KHOA trong Code.js. traKQ: cột "Ngày trả kết quả" của biểu Excel. */
+export type O = 'quay' | 'canBo' | 'ma' | 'chu' | 'sdt' | 'thuTuc' | 'linhVuc' | 'sl' | 'hinhThuc' | 'nhan' | 'hen' | 'coKQ' | 'tra' | 'shTP' | 'shKQ' | 'file' | 'phi' | 'thanhToan' | 'xuLy' | 'ghiChu';
+export type GiaTri = Partial<Record<O | 'traKQ', string>>;
+export interface DongNhap { dong: number; dau: string; gt: Record<O, string>; trangThai: string; xong: boolean; loi: string }
+export type Loc = 'mo' | 'cho' | 'loi' | 'tatCa';
+export interface DanhMuc { quay: string[]; canBo: string[]; hinhThuc: string[]; shTP: string[]; shKQ: string[]; file: string[]; thanhToan: string[]; xuLy: string[]; thuTuc: string[]; linhVuc: Record<string, string> }
+/** quay: quầy ở hồ sơ gần nhất của người đang dùng. */
+export interface DanhSachNhap { homNay: string; giaLap: boolean; batDau: string; quay?: string; loc: Loc; dem: Record<Loc, number>; tong: number; ds: DongNhap[]; danhMuc?: DanhMuc; toiDa?: number }
+
+export interface DongTep { so: number; gt: GiaTri }
+export interface DemTep { moi: number; capNhat: number; giong: number; loi: number; boSung: number }
+export interface XemTep { dem: DemTep; ds: { so: number; ma: string; thuTuc: string; kieu: 'moi' | 'capNhat' | 'giong' | 'loi'; ct: string; bs: string }[] }

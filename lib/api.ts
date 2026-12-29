@@ -1,5 +1,5 @@
 import { DIA_CHI_API } from './cauhinh';
-import type { DuLieu, HoSo, KetQuaNhac, TepWord, YeuCau } from './kieu';
+import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaNhac, KetQuaVao, Loc, TaiKhoan, TepWord, XemTep, YeuCau } from './kieu';
 
 const CHO_TOI_DA = 90_000;
 
@@ -26,4 +26,20 @@ export const layDuLieu = (ma: string, yc: YeuCau) => goi<DuLieu>('layDuLieu', ma
 export const xuatBaoCao = (ma: string, yc: { tu: string; den: string; paNhan: string; paXuLy: string }) => goi<TepWord>('xuatBaoCao', ma, yc, CHAM);
 export const nhacCanBo = (ma: string, x: HoSo) =>
   goi<KetQuaNhac>('nhacCanBo', ma, { dong: x.dong, ma: x.ma, thuTuc: x.thuTuc, canBo: x.canBo, hen: x.hen }, 'Máy chủ phản hồi quá lâu, chưa rõ tin đã gửi hay chưa. Xem Zalo có tin xác nhận không trước khi bấm lại.');
+
+export const dangNhap = (ten: string, mk: string) => goi<KetQuaVao>('dangNhap', '', { ten, mk }, CHAM);
+export const dangXuat = (ma: string) => goi<boolean>('dangXuat', ma, {}, CHAM);
+export const doiMatKhau = (ma: string, cu: string, moi: string) => goi<KetQuaVao>('doiMatKhau', ma, { cu, moi }, CHAM);
+export const dsTaiKhoan = (ma: string) => goi<TaiKhoan[]>('dsTaiKhoan', ma, {}, CHAM);
+export const suaTaiKhoan = (ma: string, ten: string, viec: 'capLai' | 'khoa' | 'mo') => goi<{ matKhauTam: string; ds: TaiKhoan[] }>('suaTaiKhoan', ma, { ten, viec }, CHAM);
+
+export const layNhap = (ma: string, yc: { loc: Loc; tim: string; danhMuc?: boolean }) => goi<DanhSachNhap>('layNhap', ma, yc, CHAM);
+const CHUA_RO = 'Máy chủ phản hồi quá lâu, chưa rõ đã lưu hay chưa. Bấm lại nút lưu: hồ sơ không bị ghi hai lần.';
+/** lan: mã của một lần bấm lưu, gửi lại cùng mã thì máy chủ không ghi thêm lần nữa. */
+export const luuHoSo = (ma: string, yc: { gt: GiaTri; lan: string; dong?: number; dau?: string }) => goi<DongNhap>('luuHoSo', ma, yc, CHUA_RO);
+export const kiemTraTep = (ma: string, dong: DongTep[]) => goi<XemTep>('kiemTraTep', ma, { dong }, CHAM);
+export const ghiTep = (ma: string, dong: DongTep[], capNhat: boolean) => goi<{ them: number; sua: number; dem: DemTep }>('ghiTep', ma, { dong, capNhat }, 'Máy chủ phản hồi quá lâu, chưa rõ đã ghi hay chưa. Chọn lại file này để kiểm tra: dòng đã ghi sẽ hiện là đã có.');
+
+/** Lỗi do hết phiên: phải đăng nhập lại. */
+export const hetPhien = (t: string) => /^(Phiên đăng nhập|Mã truy cập)/.test(t);
 export const thongBaoLoi = (e: unknown) => (e instanceof Error ? e.message : String(e));

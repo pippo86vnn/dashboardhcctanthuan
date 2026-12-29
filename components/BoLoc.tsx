@@ -3,7 +3,7 @@ import { thongBaoLoi, xuatBaoCao } from '@/lib/api';
 import { CAC_KY, khoangKy, vn } from '@/lib/dinhdang';
 import type { DuLieu, TepWord, YeuCau } from '@/lib/kieu';
 
-interface Props { D: DuLieu; ma: string; phong: string; dangTai: boolean; loiTai: string; tai: (yc: YeuCau) => void; doiMa: () => void }
+interface Props { D: DuLieu; ma: string; phong: string; dangTai: boolean; loiTai: string; tai: (yc: YeuCau) => void }
 
 function taiTep(k: TepWord) {
   const n = Uint8Array.from(atob(k.base64), c => c.charCodeAt(0));
@@ -13,7 +13,7 @@ function taiTep(k: TepWord) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export default function BoLoc({ D, ma, phong: phongDau, dangTai, loiTai, tai, doiMa }: Props) {
+export default function BoLoc({ D, ma, phong: phongDau, dangTai, loiTai, tai }: Props) {
   const [tu, datTu] = useState(D.tu);
   const [den, datDen] = useState(D.den);
   const [phong, datPhong] = useState(phongDau);
@@ -57,8 +57,7 @@ export default function BoLoc({ D, ma, phong: phongDau, dangTai, loiTai, tai, do
           </select>
         </label>
         <button type="button" id="xem" disabled={dangTai} onClick={() => goiTai({ tu, den, phong })}>Xem</button>
-        <button type="button" id="moWord" className="chinh" aria-expanded={moWord} onClick={() => datMoWord(!moWord)}>Xuất báo cáo Word</button>
-        <button type="button" id="doiMa" onClick={doiMa}>Đổi mã</button>
+        {D.nguoi.quyen.word && <button type="button" id="moWord" className="chinh" aria-expanded={moWord} onClick={() => datMoWord(!moWord)}>Xuất báo cáo Word</button>}
       </div>
       {moWord && (
         <form id="word" onSubmit={taoWord} style={{ marginTop: 14, borderTop: '1px solid var(--line)', paddingTop: 14 }}>
