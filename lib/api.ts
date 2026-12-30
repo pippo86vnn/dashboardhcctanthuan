@@ -1,5 +1,5 @@
 import { DIA_CHI_API } from './cauhinh';
-import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaNhac, KetQuaVao, Loc, NhatKy, NhomNK, TaiKhoan, TepWord, XemTep, YeuCau } from './kieu';
+import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaGui, KetQuaNhac, KetQuaVao, Loc, MotGopY, NhatKy, NhomNK, SoanZalo, TaiKhoan, TepGui, TepWord, TinMoi, TinZalo, TtGopY, XemTep, YeuCau } from './kieu';
 
 const CHO_TOI_DA = 90_000;
 
@@ -44,6 +44,15 @@ export const suaTaiKhoan = (ma: string, ten: string, viec: 'capLai' | 'khoa' | '
 export const layNhatKy = (ma: string, yc: { nhom: NhomNK; tim: string; ngay: string; tiep: NhatKy['tiep'] }) => goi<NhatKy>('layNhatKy', ma, yc, CHAM);
 /** Báo vào nhật ký lỗi xảy ra trên máy của người dùng. Gửi không được thì thôi. */
 export const guiLoi = (ma: string, loai: 'docFile' | 'mang' | 'trang', loi: string) => { goi('baoLoi', ma, { loai, loi }, CHAM).catch(() => {}); };
+
+export const laySoanZalo = (ma: string) => goi<SoanZalo>('layZalo', ma, { phan: 'soan' }, CHAM);
+export const layTinZalo = (ma: string, yc: { phan: 'hop' | 'daGui'; loc?: 'chuaHieu'; tiep?: number }) => goi<{ ds: TinZalo[]; tiep: number }>('layZalo', ma, yc, CHAM);
+export const layGopY = (ma: string, loc: 'mo' | 'dong') => goi<{ dem: Record<TtGopY, number>; ds: MotGopY[] }>('layZalo', ma, { phan: 'gopY', loc }, CHAM);
+export const suaGopY = (ma: string, yc: { so: number; viec: 'dangLam' | 'xong' | 'khong' | 'traLoi' | 'xoaTep'; chu: string }) => goi<{ bao: string; loi: string }>('suaGopY', ma, yc, 'Máy chủ phản hồi quá lâu, chưa rõ đã báo cho người góp ý chưa. Bấm Tải lại để xem trước khi làm lại.');
+export const layTepGopY = (ma: string, so: number, i: number) => goi<{ ten: string; loai: string; base64: string }>('layTepGopY', ma, { so, i }, CHAM);
+/** lan: mã của một lần bấm gửi, gửi lại cùng mã thì người đã nhận không bị gửi lần nữa. */
+export const guiTinZalo = (ma: string, yc: { toi?: string[]; chu: string; tep?: TepGui; lan: string; traLoi?: { dong: number; moc: number } }) => goi<KetQuaGui>('guiTin', ma, yc, 'Máy chủ phản hồi quá lâu, chưa rõ đã gửi hết chưa. Chờ ít phút rồi bấm gửi lại: người đã nhận không bị gửi lần nữa.');
+export const layTinMoi = (ma: string) => goi<{ ds: TinMoi[]; luc: string }>('layTinMoi', ma, {}, CHAM);
 
 export const layNhap = (ma: string, yc: { loc: Loc; tim: string; danhMuc?: boolean }) => goi<DanhSachNhap>('layNhap', ma, yc, CHAM);
 const CHUA_RO = 'Máy chủ phản hồi quá lâu, chưa rõ đã lưu hay chưa. Bấm lại nút lưu: hồ sơ không bị ghi hai lần.';

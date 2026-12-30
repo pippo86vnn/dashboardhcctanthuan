@@ -13,7 +13,9 @@ import NhapHoSo from '@/components/NhapHoSo';
 import NhatKy from '@/components/NhatKy';
 import TaiKhoan from '@/components/TaiKhoan';
 import ThanhChuyen, { type Man } from '@/components/ThanhChuyen';
+import TienIch from '@/components/TienIch';
 import TongQuan from '@/components/TongQuan';
+import Zalo from '@/components/Zalo';
 import { dangNhap, dangXuat, guiLoi, hetPhien, layDuLieu, thongBaoLoi } from '@/lib/api';
 import { vn } from '@/lib/dinhdang';
 import type { DuLieu, KetQuaVao, Nguoi, YeuCau } from '@/lib/kieu';
@@ -24,7 +26,7 @@ export default function Trang() {
   const [nguoi, datNguoi] = useState<Nguoi | null>(null);
   const [doiMk, datDoiMk] = useState<{ batBuoc: boolean; cu: string } | null>(null);
   const [man, datMan] = useState<Man>('soLieu');
-  const [daMoNhap, datDaMoNhap] = useState(false);
+  const [daMo, datDaMo] = useState<Partial<Record<Man, boolean>>>({}); // tab đã mở thì giữ lại, chuyển qua lại không mất chữ đang gõ
   const [D, datD] = useState<DuLieu | null>(null);
   const [phong, datPhong] = useState('');
   const [dangTai, datDangTai] = useState(false);
@@ -38,7 +40,7 @@ export default function Trang() {
   /** Xóa mọi thứ của người đang dùng khỏi trang, về màn đăng nhập. */
   const veCua = useCallback((loi: string) => {
     lan.current++; xoaPhien(); soLieuCu.current = false; ycCuoi.current = {};
-    datPhien(''); datNguoi(null); datDoiMk(null); datMan('soLieu'); datDaMoNhap(false); datD(null); datPhong(''); datDangTai(false); datKhoiDong(false); datLoiTai(''); datBao(''); datLoiCua(loi);
+    datPhien(''); datNguoi(null); datDoiMk(null); datMan('soLieu'); datDaMo({}); datD(null); datPhong(''); datDangTai(false); datKhoiDong(false); datLoiTai(''); datBao(''); datLoiCua(loi);
   }, []);
   /** Trả true nếu lỗi là hết phiên và đã đưa về màn đăng nhập. */
   const baoLoi = useCallback((t: string) => { if (!hetPhien(t)) return false; veCua(t); return true; }, [veCua]);
@@ -85,7 +87,7 @@ export default function Trang() {
   const thoat = () => { if (phien) dangXuat(phien).catch(() => {}); veCua(''); };
   const chon = (m: Man) => {
     datMan(m); datBao('');
-    if (m === 'nhap') datDaMoNhap(true);
+    datDaMo(c => ({ ...c, [m]: true }));
     if (m === 'soLieu' && soLieuCu.current && !dangTai) void tai(phien, ycCuoi.current);
   };
   const daDoi = useCallback(() => { soLieuCu.current = true; }, []);
@@ -117,7 +119,9 @@ export default function Trang() {
               <BangNhom ten="Cán bộ" nhom={D.canBo} />
               <DongCanSua ds={D.loi} tong={D.soLoi} />
             </>}
-            {daMoNhap && nguoi && <div hidden={man !== 'nhap'}><NhapHoSo key={nguoi.ten} phien={phien} nguoi={nguoi} daDoi={daDoi} baoLoi={baoLoi} /></div>}
+            {daMo.nhap && nguoi && <div hidden={man !== 'nhap'}><NhapHoSo key={nguoi.ten} phien={phien} nguoi={nguoi} daDoi={daDoi} baoLoi={baoLoi} /></div>}
+            {daMo.zalo && nguoi?.quyen.zalo && <div hidden={man !== 'zalo'}><Zalo key={nguoi.ten} phien={phien} tatCa={nguoi.quyen.zalo === 'tatCa'} baoLoi={baoLoi} /></div>}
+            {daMo.tienIch && nguoi && <div hidden={man !== 'tienIch'}><TienIch key={nguoi.ten} phien={phien} coTinMoi={nguoi.quyen.zalo !== undefined} hien={man === 'tienIch'} baoLoi={baoLoi} /></div>}
             {man === 'taiKhoan' && nguoi?.quyen.taiKhoan && <TaiKhoan phien={phien} toi={nguoi.ten} baoLoi={baoLoi} />}
             {man === 'nhatKy' && nguoi?.quyen.nhatKy && <NhatKy phien={phien} baoLoi={baoLoi} />}
           </div>

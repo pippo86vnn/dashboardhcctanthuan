@@ -8,7 +8,7 @@ export interface Diem { moc: string; nhan: number; xong: number }
 export interface XuHuong { theoThang: boolean; diem: Diem[] }
 export interface DongLoi { dong: number; ma: string; canBo: string; loi: string }
 /** nhatKy: chỉ tài khoản quản trị. Máy chủ bản cũ không gửi quyền này. */
-export interface Quyen { tien: boolean; nhac: boolean; word: boolean; nhap: '' | 'minh' | 'tatCa'; taiKhoan: boolean; nhatKy?: boolean }
+export interface Quyen { tien: boolean; nhac: boolean; word: boolean; nhap: '' | 'minh' | 'tatCa'; taiKhoan: boolean; nhatKy?: boolean; zalo?: '' | 'gui' | 'tatCa' }
 export interface Nguoi { ten: string; hoTen: string; chucVu: string; vaiTro: string; quyen: Quyen }
 /** batDau: ngày mở nhập hồ sơ khi chưa tới ngày đó, để trống khi đang nhận hồ sơ. tap: ngày cuối được tập nhập, để trống khi không ở chế độ tập (máy chủ bản cũ không gửi ô này). */
 export interface DuLieu {
@@ -44,3 +44,15 @@ export interface DanhSachNhap { homNay: string; giaLap: boolean; batDau: string;
 export interface DongTep { so: number; gt: GiaTri }
 export interface DemTep { moi: number; capNhat: number; giong: number; loi: number; boSung: number }
 export interface XemTep { dem: DemTep; ds: { so: number; ma: string; thuTuc: string; kieu: 'moi' | 'capNhat' | 'giong' | 'loi'; ct: string; bs: string }[] }
+
+/** Danh bạ, mẫu tin để soạn tin Zalo. co: đang nhận tin. gia: còn dữ liệu giả, tin chỉ gửi cho người quản trị. dem: số việc chờ, chỉ quản trị có. */
+export interface NguoiNhan { ten: string; chucVu: string; nhom: 'Lãnh đạo' | 'Chuyên viên' | 'Quản trị' | 'Phòng'; co: boolean }
+export interface HanMuc { n: number; toiDa: number }
+export interface SoanZalo { nguoi: NguoiNhan[]; mau: { ten: string; chu: string }[]; tin: HanMuc; gia: boolean; kyTen: string; soChu: number; mb: number; soNgay: number; dem: { hop: number; gopY: number } | null }
+export interface TepGui { ten: string; base64: string }
+/** con: người chưa kịp gửi, gọi lại cùng mã lần để gửi tiếp. */
+export interface KetQuaGui { xong: string[]; loi: { ten: string; loi: string }[]; con: string[]; tin: HanMuc }
+export interface TinZalo { dong: number; moc: number; luc: string; ai: string; toi: string; loai: string; chu: string; kq: string }
+export type TtGopY = 'moi' | 'dangLam' | 'xong' | 'khong';
+export interface MotGopY { so: number; luc: string; loai: string; ai: string; chu: string; tep: { ten: string; loai: 'anh' | 'tep' | 'thoai' }[]; tt: TtGopY; traLoi: string; xuLy: string }
+export interface TinMoi { td: string; nguon: string; ngay: string; link: string }

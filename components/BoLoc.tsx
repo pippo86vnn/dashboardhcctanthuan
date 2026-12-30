@@ -1,17 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { thongBaoLoi, xuatBaoCao } from '@/lib/api';
 import { CAC_KY, khoangKy, vn } from '@/lib/dinhdang';
-import type { DuLieu, TepWord, YeuCau } from '@/lib/kieu';
+import type { DuLieu, YeuCau } from '@/lib/kieu';
+import { taiVe, tuBase64, WORD } from '@/lib/tep';
 
 interface Props { D: DuLieu; ma: string; phong: string; dangTai: boolean; loiTai: string; tai: (yc: YeuCau) => void }
-
-function taiTep(k: TepWord) {
-  const n = Uint8Array.from(atob(k.base64), c => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([n], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = k.ten; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
 
 export default function BoLoc({ D, ma, phong: phongDau, dangTai, loiTai, tai }: Props) {
   const [tu, datTu] = useState(D.tu);
@@ -31,7 +24,7 @@ export default function BoLoc({ D, ma, phong: phongDau, dangTai, loiTai, tai }: 
     datDangTao(true); datTbWord({ loi: false, chu: 'Đang tạo báo cáo Word...' });
     try {
       const k = await xuatBaoCao(ma, { tu, den, paNhan, paXuLy });
-      taiTep(k);
+      taiVe(tuBase64(k.base64, WORD), k.ten);
       datTbWord({ loi: false, chu: `Đã tải ${k.ten}. Một bản cũng được lưu trong thư mục Drive của hệ thống.` });
     } catch (x) { datTbWord({ loi: true, chu: 'Không tạo được báo cáo: ' + thongBaoLoi(x) }); }
     datDangTao(false);

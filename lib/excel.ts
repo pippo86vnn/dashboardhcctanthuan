@@ -95,7 +95,7 @@ export async function docExcel(tep: File): Promise<DongTep[]> {
 /** Trang DANH_MUC trong mau_nhap_ho_so.xlsx: nằm cuối tệp nén nên thay được mà không phải ghi lại các trang khác. */
 const TRANG_DANH_MUC = 'xl/worksheets/sheet9.xml', KHONG_GIAN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
-function crc32(b: Uint8Array): number {
+export function crc32(b: Uint8Array): number {
   let c = ~0;
   for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
   return ~c >>> 0;

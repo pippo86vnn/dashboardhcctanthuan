@@ -6,4 +6,5 @@ Web app Next.js, xuất ra trang tĩnh. Chỉ có giao diện: số liệu lấy
 - Cấu hình: `lib/cauhinh.ts` (link Apps Script, thư mục đặt trang).
 - Đặt ở gốc tên miền riêng: chạy `build` với biến môi trường `NEXT_PUBLIC_DUONG_DAN=/`.
 - `lib/excel.ts` đọc file Excel ngay trên trình duyệt. `public/mau_nhap_ho_so.xlsx` là biểu Excel của Trung tâm; khi người dùng tải về, `taoMau` điền quầy, cán bộ, thủ tục vào trang DANH_MUC. Trang đó phải nằm cuối tệp nén, đổi biểu thì giữ đúng vị trí này.
+- `lib/anh.ts` (tìm mép giấy, nắn thẳng, làm rõ chữ), `lib/pdf.ts`, `lib/docx.ts`, `lib/vanban.ts` (mẫu văn bản theo Nghị định 30/2020/NĐ-CP) chạy hẳn trên trình duyệt, không gửi ảnh hay nội dung đi đâu.
 - Không ghi tên cán bộ, mật khẩu, mã truy cập, token hay số liệu hồ sơ vào kho này.
