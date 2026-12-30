@@ -1,6 +1,9 @@
-/** Link /exec của Apps Script: nơi lấy số liệu, xuất Word và gửi Zalo. */
+/** Máy chủ dữ liệu trên Supabase. Việc nào cần Google (Word, Zalo, tài khoản, nhật ký) thì máy chủ này tự chuyển sang. */
 export const DIA_CHI_API = process.env.NEXT_PUBLIC_API
-  || 'https://script.google.com/macros/s/AKfycbz4q4Fi6uynJ0YerBjduO5Xr9eDCEwkoxuoNfChDbFuGsr2t_lC-w00SZMUtGa8LhHr/exec';
+  || 'https://mfkjrpulfsnvzpsiclxx.supabase.co/functions/v1/dashboard?forceFunctionRegion=ap-south-1';
+/** Link /exec của Apps Script: gọi thẳng vào đây khi không gọi được địa chỉ trên. Để trống là không có dự phòng. */
+export const DIA_CHI_DU_PHONG = process.env.NEXT_PUBLIC_API ? process.env.NEXT_PUBLIC_DU_PHONG || ''
+  : 'https://script.google.com/macros/s/AKfycbz4q4Fi6uynJ0YerBjduO5Xr9eDCEwkoxuoNfChDbFuGsr2t_lC-w00SZMUtGa8LhHr/exec';
 
 /** Thư mục chứa web app. GitHub Pages: /dashboardhcctanthuan. Đặt ở gốc tên miền thì dùng NEXT_PUBLIC_DUONG_DAN=/ */
 const d = process.env.NEXT_PUBLIC_DUONG_DAN ?? '/dashboardhcctanthuan';

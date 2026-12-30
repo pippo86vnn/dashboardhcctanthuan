@@ -38,12 +38,10 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
   }, [phien, baoLoi]);
   useEffect(() => { void tai({}, true); }, [tai]);
 
+  const xongViec = (chu: string, m: Mo = null) => { datTb({ loi: false, chu }); datMo(m); dau.current?.scrollIntoView({ block: 'start' }); daDoi(); void tai({}); };
   const daLuu = (d: DongNhap, tiep: GiaTri | null = null) => {
-    datTb({ loi: false, chu: `✓ Đã lưu ${tap ? 'bản tập ' : ''}${d.gt.ma || d.gt.thuTuc}: ${d.trangThai}.` });
     if (!tatCa) nho.current = { quay: d.gt.quay };
-    datMo(tiep ? { kieu: 'them', dau: tiep, so: Date.now() } : null);
-    dau.current?.scrollIntoView({ block: 'start' });
-    daDoi(); void tai({});
+    xongViec(`✓ Đã lưu ${tap ? 'bản tập ' : ''}${d.gt.ma || d.gt.thuTuc}: ${d.trangThai}.`, tiep ? { kieu: 'them', dau: tiep, so: Date.now() } : null);
   };
   const moRa = (m: Mo) => {
     datTb({ loi: false, chu: '' }); datMo(m); dau.current?.scrollIntoView({ block: 'start' });
@@ -68,7 +66,7 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
         {tb.chu && <p className={tb.loi ? 'loi' : 'xanh'} role="status">{tb.chu}</p>}
       </section>
       {mo?.kieu === 'them' && <FormHoSo key={`${mo.so} ${K.homNay}`} phien={phien} tap={tap} nguoi={nguoi} dm={dm} homNay={K.homNay} dauTien={mo.dau} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
-      {mo?.kieu === 'sua' && <FormHoSo key={mo.h.dau} phien={phien} tap={tap} nguoi={nguoi} dm={dm} homNay={K.homNay} goc={mo.h} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
+      {mo?.kieu === 'sua' && <FormHoSo key={mo.h.dau} phien={phien} tap={tap} nguoi={nguoi} dm={dm} homNay={K.homNay} goc={mo.h} daLuu={daLuu} daXoa={ten => xongViec(`✓ Đã xóa ${tap ? 'bản tập ' : ''}${ten}.`)} dong={() => datMo(null)} baoLoi={baoLoi} />}
       {mo?.kieu === 'tep' && <TaiTep key={String(tap)} phien={phien} tap={tap} dm={dm} toiDa={toiDa} caMinh={!tatCa} daGhi={() => { daDoi(); void tai({}); }} dong={() => datMo(null)} baoLoi={baoLoi} />}
       <section className="the" id="dsNhap">
         <h2>Hồ sơ {tap && 'tập '}của {tatCa ? 'Trung tâm' : 'tôi'}</h2>

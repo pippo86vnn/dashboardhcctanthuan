@@ -8,7 +8,7 @@ export interface Diem { moc: string; nhan: number; xong: number }
 export interface XuHuong { theoThang: boolean; diem: Diem[] }
 export interface DongLoi { dong: number; ma: string; canBo: string; loi: string }
 /** nhatKy: chỉ tài khoản quản trị. Máy chủ bản cũ không gửi quyền này. */
-export interface Quyen { tien: boolean; nhac: boolean; word: boolean; nhap: '' | 'minh' | 'tatCa'; taiKhoan: boolean; nhatKy?: boolean; zalo?: '' | 'gui' | 'tatCa' }
+export interface Quyen { tien: boolean; nhac: boolean; word: boolean; nhap: '' | 'minh' | 'tatCa'; taiKhoan: boolean; nhatKy?: boolean; zalo?: '' | 'gui' | 'tatCa'; xoa?: boolean }
 export interface Nguoi { ten: string; hoTen: string; chucVu: string; vaiTro: string; quyen: Quyen }
 /** batDau: ngày mở nhập hồ sơ khi chưa tới ngày đó, để trống khi đang nhận hồ sơ. tap: ngày cuối được tập nhập, để trống khi không ở chế độ tập (máy chủ bản cũ không gửi ô này). */
 export interface DuLieu {

@@ -1,4 +1,4 @@
-import { DIA_CHI_API } from './cauhinh';
+import { DIA_CHI_API, DIA_CHI_DU_PHONG } from './cauhinh';
 import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaGui, KetQuaNhac, KetQuaVao, Loc, MotGopY, NhatKy, NhomNK, SoanZalo, TaiKhoan, TepGui, TepWord, TinMoi, TinZalo, TtGopY, XemTep, YeuCau } from './kieu';
 
 const CHO_TOI_DA = 90_000;
@@ -10,19 +10,29 @@ function loiMang(ham: string, loi: string) {
   return new Error(loi);
 }
 
-/** Gọi doPost của Apps Script. Dùng text/plain để trình duyệt không hỏi trước (Apps Script không trả lời được OPTIONS). */
+/** Địa chỉ chính gọi hai lần không được thì hai phút kế tiếp gọi địa chỉ dự phòng, sau đó thử lại địa chỉ chính. */
+let duPhongToi = 0;
+/** Những việc gọi lại lần nữa cũng không làm hai lần. Việc khác thì để người dùng xem lại rồi tự bấm. */
+const GOI_LAI = /^(lay|dang(Nhap|Xuat)$|dsTaiKhoan$|xuatBaoCao$|kiemTraTep$|luuHoSo$|guiTin$|baoLoi$)/;
+
+/** Gọi máy chủ. Dùng text/plain để trình duyệt không hỏi trước (Apps Script không trả lời được OPTIONS). */
 async function goi<T>(ham: string, ma: string, yc: unknown, quaGio: string): Promise<T> {
-  const dung = new AbortController(), hen = setTimeout(() => dung.abort(), CHO_TOI_DA);
+  const dung = new AbortController(), hen = setTimeout(() => dung.abort(), CHO_TOI_DA), than = JSON.stringify({ ham, ma, yc });
   try {
-    let chu: string;
-    try {
-      const r = await fetch(DIA_CHI_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ham, ma, yc }), credentials: 'omit', signal: dung.signal });
-      chu = await r.text();
-    } catch {
-      throw loiMang(ham, dung.signal.aborted ? quaGio : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+    let j: { ok: boolean; kq: T; loi?: string } | null = null;
+    for (let lan = 0; !j; lan++) {
+      const phu = !!DIA_CHI_DU_PHONG && Date.now() < duPhongToi; let loi = 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+      try {
+        const r = await fetch(phu ? DIA_CHI_DU_PHONG : DIA_CHI_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: than, credentials: 'omit', signal: dung.signal }), chu = await r.text();
+        loi = 'Máy chủ đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.';
+        const x = JSON.parse(chu); if (typeof x?.ok === 'boolean') { j = x; break; }
+      } catch { if (dung.signal.aborted) throw loiMang(ham, quaGio); }
+      const lai = GOI_LAI.test(ham);
+      if (lai && !phu && !lan) { await new Promise(f => setTimeout(f, 300 + Math.random() * 700)); continue; } // quá tải trong chốc lát thì gọi lại là được
+      duPhongToi = phu ? 0 : Date.now() + 120_000;
+      if (phu || !DIA_CHI_DU_PHONG || !lai) throw loiMang(ham, loi);
     }
-    let j: { ok: boolean; kq: T; loi?: string };
-    try { j = JSON.parse(chu); } catch { throw loiMang(ham, 'Máy chủ Google đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.'); }
+    if (!j) throw new Error('Có lỗi chưa rõ.');
     if (!j.ok) throw new Error(j.loi || 'Có lỗi chưa rõ.');
     if (rot && ma && ham !== 'dangXuat' && ham !== 'doiMatKhau') { const r = rot; rot = null; guiLoi(ma, 'mang', `${r.soLan} lần, lần đầu lúc ${r.luc}: ${r.loi.split('. ')[0]}`); }
     return j.kq;
@@ -58,6 +68,8 @@ export const layNhap = (ma: string, yc: { loc: Loc; tim: string; danhMuc?: boole
 const CHUA_RO = 'Máy chủ phản hồi quá lâu, chưa rõ đã lưu hay chưa. Bấm lại nút lưu: hồ sơ không bị ghi hai lần.';
 /** lan: mã của một lần bấm lưu, gửi lại cùng mã thì máy chủ không ghi thêm lần nữa. tap: màn hình đang ở chế độ tập, máy chủ đã chuyển chế độ thì từ chối. */
 export const luuHoSo = (ma: string, yc: { tap: boolean; gt: GiaTri; lan: string; dong?: number; dau?: string }) => goi<DongNhap>('luuHoSo', ma, yc, CHUA_RO);
+/** Xóa hẳn hồ sơ nhập nhầm, chỉ tài khoản quản trị. */
+export const xoaHoSo = (ma: string, yc: { tap: boolean; lan: string; dong: number; dau: string }) => goi<{ xoa: true }>('luuHoSo', ma, { ...yc, xoa: true, gt: {} }, 'Máy chủ phản hồi quá lâu, chưa rõ đã xóa hay chưa. Bấm lại nút xóa để kiểm tra.');
 export const kiemTraTep = (ma: string, tap: boolean, dong: DongTep[]) => goi<XemTep>('kiemTraTep', ma, { tap, dong }, CHAM);
 export const ghiTep = (ma: string, tap: boolean, dong: DongTep[], capNhat: boolean) => goi<{ them: number; sua: number; dem: DemTep }>('ghiTep', ma, { tap, dong, capNhat }, 'Máy chủ phản hồi quá lâu, chưa rõ đã ghi hay chưa. Chọn lại file này để kiểm tra: dòng đã ghi sẽ hiện là đã có.');
 

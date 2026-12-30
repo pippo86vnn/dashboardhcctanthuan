@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { luuHoSo, thongBaoLoi } from '@/lib/api';
+import { luuHoSo, thongBaoLoi, xoaHoSo } from '@/lib/api';
 import { khongDau, vnThu } from '@/lib/dinhdang';
 import type { DanhMuc, DongNhap, GiaTri, Nguoi, O } from '@/lib/kieu';
 
@@ -10,16 +10,17 @@ export function Truong({ ten, bat, ghi, lop, children }: { ten: string; bat?: bo
   return <div className={'truong' + (lop ? ' ' + lop : '')}><label><span>{ten}{bat && <i> *</i>}</span>{children}</label>{ghi ? <small>{ghi}</small> : null}</div>;
 }
 
-interface Props { phien: string; tap: boolean; nguoi: Nguoi; dm: DanhMuc; homNay: string; goc?: DongNhap; dauTien?: GiaTri; daLuu: (d: DongNhap, tiep: GiaTri | null) => void; dong: () => void; baoLoi: (t: string) => boolean }
+interface Props { phien: string; tap: boolean; nguoi: Nguoi; dm: DanhMuc; homNay: string; goc?: DongNhap; dauTien?: GiaTri; daLuu: (d: DongNhap, tiep: GiaTri | null) => void; daXoa?: (ten: string) => void; dong: () => void; baoLoi: (t: string) => boolean }
 
 /** Thêm hồ sơ mới (không có goc) hoặc sửa hồ sơ đã có. Khi sửa chỉ gửi những ô đã đổi. */
-export default function FormHoSo({ phien, tap, nguoi, dm, homNay, goc, dauTien, daLuu, dong, baoLoi }: Props) {
+export default function FormHoSo({ phien, tap, nguoi, dm, homNay, goc, dauTien, daLuu, daXoa, dong, baoLoi }: Props) {
   const dau = useMemo<GiaTri>(() => (goc ? goc.gt : { nhan: homNay, shTP: '', ...dauTien }), [goc, dauTien, homNay]);
   const [gt, datGt] = useState<GiaTri>(dau);
   const [moKQ, datMoKQ] = useState(!!goc);
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const lan = useRef({ chu: '', ma: '' });
+  const [hoiXoa, datHoiXoa] = useState(''); // mã của lần xóa, có giá trị là đang hỏi lại
   const [loc, datLoc] = useState('');
   const khop = useMemo(() => { const tu = khongDau(loc).split(/\s+/).filter(Boolean); return dm.thuTuc.filter(t => { const c = khongDau(t); return tu.every(x => c.includes(x)); }); }, [dm, loc]);
   const nhom = useMemo(() => { const m = new Map<string, string[]>(); khop.forEach(t => { const l = dm.linhVuc[t] || 'Khác'; m.set(l, [...(m.get(l) || []), t]); }); return [...m]; }, [dm, khop]);
@@ -63,6 +64,12 @@ export default function FormHoSo({ phien, tap, nguoi, dm, homNay, goc, dauTien, 
       const d = await luuHoSo(phien, { tap, gt: doi, lan: lan.current.ma, dong: goc?.dong, dau: goc?.dau });
       daLuu(d, tiep ? { quay: d.gt.quay, canBo: d.gt.canBo, hinhThuc: d.gt.hinhThuc, nhan: d.gt.nhan, shTP: d.gt.shTP } : null);
     } catch (x) { const t = thongBaoLoi(x); if (!baoLoi(t)) datLoi(t); datDang(false); }
+  }
+
+  async function xoa(h: DongNhap) {
+    datDang(true); datLoi('');
+    try { await xoaHoSo(phien, { tap, lan: hoiXoa, dong: h.dong, dau: h.dau }); daXoa?.(h.gt.ma || h.gt.thuTuc); }
+    catch (x) { const t = thongBaoLoi(x); if (!baoLoi(t)) datLoi(t); datDang(false); }
   }
 
   const linhVuc = gt.thuTuc ? dm.linhVuc[gt.thuTuc] : '';
@@ -110,7 +117,13 @@ export default function FormHoSo({ phien, tap, nguoi, dm, homNay, goc, dauTien, 
         <button className="chinh" value="xong" disabled={dang}>{dang ? 'Đang lưu...' : tap ? 'Lưu bản tập' : 'Lưu'}</button>
         {!goc && <button value="tiep" disabled={dang}>Lưu và nhập tiếp</button>}
         <button type="button" onClick={dong} disabled={dang}>Đóng</button>
+        {goc && daXoa && nguoi.quyen.xoa && !hoiXoa && <button type="button" className="nguy" onClick={() => datHoiXoa(maLan())} disabled={dang}>Xóa hồ sơ</button>}
       </div>
+      {goc && hoiXoa && (
+        <div className="gia hoiXoa" role="alert">Xóa hẳn hồ sơ <b>{goc.gt.ma || goc.gt.thuTuc}</b>? Chỉ dùng cho hồ sơ nhập nhầm, xóa rồi không lấy lại được trên web.
+          <div className="nut"><button type="button" className="nguy" onClick={() => void xoa(goc)} disabled={dang}>Xóa hẳn</button><button type="button" onClick={() => datHoiXoa('')} disabled={dang}>Không xóa</button></div>
+        </div>
+      )}
     </form>
   );
 }
