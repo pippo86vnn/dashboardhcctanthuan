@@ -10,7 +10,7 @@ function loiMang(ham: string, loi: string) {
   return new Error(loi);
 }
 
-/** Gọi doPost của Apps Script. Dùng text/plain để trình duyệt không hỏi trước (Apps Script không trả lời được OPTIONS). */
+/** Gọi hàm máy chủ. Dùng text/plain để trình duyệt không phải hỏi trước, đỡ một lượt gọi. */
 async function goi<T>(ham: string, ma: string, yc: unknown, quaGio: string): Promise<T> {
   const dung = new AbortController(), hen = setTimeout(() => dung.abort(), CHO_TOI_DA);
   try {
@@ -22,7 +22,7 @@ async function goi<T>(ham: string, ma: string, yc: unknown, quaGio: string): Pro
       throw loiMang(ham, dung.signal.aborted ? quaGio : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
     }
     let j: { ok: boolean; kq: T; loi?: string };
-    try { j = JSON.parse(chu); } catch { throw loiMang(ham, 'Máy chủ Google đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.'); }
+    try { j = JSON.parse(chu); } catch { throw loiMang(ham, 'Máy chủ đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.'); }
     if (!j.ok) throw new Error(j.loi || 'Có lỗi chưa rõ.');
     if (rot && ma && ham !== 'dangXuat' && ham !== 'doiMatKhau') { const r = rot; rot = null; guiLoi(ma, 'mang', `${r.soLan} lần, lần đầu lúc ${r.luc}: ${r.loi.split('. ')[0]}`); }
     return j.kq;

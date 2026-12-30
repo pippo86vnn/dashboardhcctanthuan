@@ -79,7 +79,7 @@ export default function NhatKy({ phien, baoLoi }: { phien: string; baoLoi: (t: s
       {k && !dang && !loi.chu && (
         <p className="mo cuoiNk">
           {!ds.length ? (k.tiep ? 'Chưa thấy trong phần vừa đọc.' : 'Không có dòng nào.') : k.tiep ? '' : 'Đã hết.'}
-          {!k.tiep && ` Trang này xem được từ ngày ${vn(k.tuNgay)}, dòng cũ hơn nằm trong file lưu trữ trên Google Drive.`}
+          {!k.tiep && ` Trang này xem được từ ngày ${vn(k.tuNgay)}.`}
         </p>
       )}
       {loi.chu && loi.duoi && <p className="loi cuoiNk" role="alert">{loi.chu}</p>}

@@ -151,3 +151,4 @@ dialog{max-width:96vw;max-height:96dvh;padding:14px;border:0;border-radius:12px;
 #nk,#nk tbody{display:block}#nk thead{display:none}#nk tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}#nk tr>td{display:block;min-width:0;padding:0;border:0}#nk tr>td:first-child,#nk td:nth-child(2),#nk td:last-child{width:auto}#nk td:nth-child(2){font-size:14px;color:var(--mut)}#nk td:nth-child(3){grid-column:1/-1;grid-row:2}#nk td:last-child{grid-column:3;grid-row:1}
 #nk .ngayNk{display:block;padding:0;border:0}#nk .ngayNk th{display:block;border:0;border-radius:6px;padding:5px 8px}
 }
+.banThu{border-radius:0;border-width:0 0 1px 5px;margin:0}

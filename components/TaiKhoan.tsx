@@ -45,7 +45,7 @@ export default function TaiKhoan({ phien, toi, baoLoi }: { phien: string; toi: s
   return (
     <section className="the">
       <h2>Tài khoản</h2>
-      <p className="mo">Thêm người, đổi chức vụ hoặc vai trò: sửa trong trang DM_TaiKhoan của Google Sheet rồi chạy buoc11_caiTaiKhoan.</p>
+      <p className="mo">Bản thử chỉ xem được danh sách, chưa cấp lại mật khẩu hoặc khóa tài khoản được.</p>
       {cv.length > 0 && <div className="tomZalo"><span><b>Zalo:</b> {cv.filter(t => t.zalo?.duoi).length}/{cv.length} chuyên viên đang nhận tin{soCho > 0 && <>, <b>{soCho} đăng ký chờ duyệt</b></>}</span><button type="button" disabled={!!dang} onClick={() => void taiLai()}>{dang === 'taiLai' ? 'Đang tải...' : 'Tải lại'}</button></div>}
       <div ref={cho}>
         {cap && <div className="gia" role="status">Mật khẩu tạm của <b>{cap.ten}</b>: <code>{cap.mk}</code>. Gửi riêng cho người dùng. Mật khẩu này chỉ hiện một lần, đăng nhập xong phải đổi.</div>}
