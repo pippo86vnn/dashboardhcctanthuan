@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ghiTep, kiemTraTep, thongBaoLoi } from '@/lib/api';
+import { ghiTep, guiLoi, kiemTraTep, thongBaoLoi } from '@/lib/api';
 import { so } from '@/lib/dinhdang';
 import { docExcel } from '@/lib/excel';
 import type { DanhMuc, DongTep, XemTep } from '@/lib/kieu';
@@ -8,7 +8,7 @@ import TaiMau from './TaiMau';
 const TEN = { moi: 'Mới', capNhat: 'Cập nhật', giong: 'Đã có', loi: 'Lỗi' } as const, LOP = { moi: 'n4', capNhat: 'n3', giong: 'n5', loi: 'n1' } as const;
 const HIEN = 200;
 
-export default function TaiTep({ phien, dm, toiDa, caMinh, daGhi, dong, baoLoi }: { phien: string; dm: DanhMuc; toiDa: number; caMinh: boolean; daGhi: () => void; dong: () => void; baoLoi: (t: string) => boolean }) {
+export default function TaiTep({ phien, tap, dm, toiDa, caMinh, daGhi, dong, baoLoi }: { phien: string; tap: boolean; dm: DanhMuc; toiDa: number; caMinh: boolean; daGhi: () => void; dong: () => void; baoLoi: (t: string) => boolean }) {
   const [ten, datTen] = useState('');
   const [ds, datDs] = useState<DongTep[]>([]);
   const [xem, datXem] = useState<XemTep | null>(null);
@@ -16,29 +16,30 @@ export default function TaiTep({ phien, dm, toiDa, caMinh, daGhi, dong, baoLoi }
   const [suaCu, datSuaCu] = useState(true);
   const [dang, datDang] = useState('');
   const [tb, datTb] = useState({ loi: false, chu: '' });
-  const lan = useRef(0);
+  const lan = useRef(0), hs = tap ? 'hồ sơ tập' : 'hồ sơ';
   const loi = (e: unknown) => { const t = thongBaoLoi(e); if (!baoLoi(t)) datTb({ loi: true, chu: t }); };
 
   async function chon(f: File | undefined) {
     if (!f) return;
     const l = ++lan.current;
     datTen(f.name); datXem(null); datDs([]); datConLoi([]); datTb({ loi: false, chu: '' }); datDang('Đang đọc file...');
+    let docXong = false;
     try {
       const d = await docExcel(f);
       if (d.length > toiDa) throw new Error(`File có ${so(d.length)} dòng, mỗi lần tải tối đa ${so(toiDa)} dòng. Chia file rồi tải từng phần.`);
-      datDang(`Đang kiểm tra ${so(d.length)} dòng...`);
-      const k = await kiemTraTep(phien, d);
+      docXong = true; datDang(`Đang kiểm tra ${so(d.length)} dòng...`);
+      const k = await kiemTraTep(phien, tap, d);
       if (l !== lan.current) return;
       datDs(d); datXem(k);
-    } catch (e) { if (l === lan.current) loi(e); }
+    } catch (e) { if (!docXong) guiLoi(phien, 'docFile', thongBaoLoi(e)); if (l === lan.current) loi(e); } // đọc xong rồi thì máy chủ đã tự ghi lỗi
     if (l === lan.current) datDang('');
   }
   async function ghi() {
     datDang('Đang ghi vào hệ thống...'); datTb({ loi: false, chu: '' });
     try {
-      const k = await ghiTep(phien, ds, suaCu);
+      const k = await ghiTep(phien, tap, ds, suaCu);
       datConLoi((xem?.ds || []).filter(x => x.kieu === 'loi')); datXem(null); datDs([]);
-      datTb({ loi: false, chu: `✓ Đã thêm ${so(k.them)} hồ sơ, cập nhật ${so(k.sua)} hồ sơ.` + (k.dem.loi ? ` Còn ${so(k.dem.loi)} dòng lỗi chưa ghi: sửa trong file rồi tải lại chính file đó, dòng đã ghi sẽ tự bỏ qua.` : '') });
+      datTb({ loi: false, chu: `✓ Đã thêm ${so(k.them)} ${hs}, cập nhật ${so(k.sua)} ${hs}.` + (k.dem.loi ? ` Còn ${so(k.dem.loi)} dòng lỗi chưa ghi: sửa trong file rồi tải lại chính file đó, dòng đã ghi sẽ tự bỏ qua.` : '') });
       daGhi();
     } catch (e) { loi(e); }
     datDang('');
@@ -54,7 +55,7 @@ export default function TaiTep({ phien, dm, toiDa, caMinh, daGhi, dong, baoLoi }
   );
   return (
     <section className="the" id="taiTep">
-      <h2>Nhập từ file Excel</h2>
+      <h2>Nhập từ file Excel{tap && ' (bản tập)'}</h2>
       <p className="mo">Dùng biểu Excel của Trung tâm, nhập ở trang NHAP_LIEU. Biểu tải ở đây đã có sẵn danh sách quầy và cán bộ. {caMinh ? 'Tài khoản này chỉ nhập được hồ sơ của mình.' : 'Mỗi dòng phải có tên cán bộ thực hiện.'} Chọn file xong sẽ xem trước rồi mới ghi.</p>
       <div className="nut">
       <TaiMau dm={dm} />
@@ -68,7 +69,7 @@ export default function TaiTep({ phien, dm, toiDa, caMinh, daGhi, dong, baoLoi }
         </div>
         {xem.dem.boSung > 0 && <p className="mo">{so(xem.dem.boSung)} dòng ghi được nhưng còn thiếu, sẽ nằm trong mục Cần sửa.</p>}
         {xem.dem.capNhat > 0 && <label className="nho"><input type="checkbox" checked={suaCu} onChange={e => datSuaCu(e.target.checked)} />Cập nhật cả hồ sơ đã có (ô trống trong file không xóa dữ liệu cũ)</label>}
-        <div className="nut"><button type="button" className="chinh" disabled={!n || !!dang} onClick={() => void ghi()}>{n ? `Ghi ${so(n)} hồ sơ` : 'Không có gì để ghi'}</button><button type="button" disabled={!!dang} onClick={() => { datXem(null); datDs([]); datTen(''); }}>Bỏ file này</button></div>
+        <div className="nut"><button type="button" className="chinh" disabled={!n || !!dang} onClick={() => void ghi()}>{n ? `Ghi ${so(n)} ${hs}` : 'Không có gì để ghi'}</button><button type="button" disabled={!!dang} onClick={() => { datXem(null); datDs([]); datTen(''); }}>Bỏ file này</button></div>
         {bang(hien)}
         {hien.length > HIEN && <p className="mo">Hiện {HIEN} dòng đầu trong {so(hien.length)} dòng, dòng lỗi xếp trước.</p>}
       </>}

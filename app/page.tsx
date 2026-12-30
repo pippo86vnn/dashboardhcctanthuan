@@ -10,10 +10,11 @@ import DongCanSua from '@/components/DongCanSua';
 import HoSoCanXuLy from '@/components/HoSoCanXuLy';
 import NamChiSo from '@/components/NamChiSo';
 import NhapHoSo from '@/components/NhapHoSo';
+import NhatKy from '@/components/NhatKy';
 import TaiKhoan from '@/components/TaiKhoan';
 import ThanhChuyen, { type Man } from '@/components/ThanhChuyen';
 import TongQuan from '@/components/TongQuan';
-import { dangNhap, dangXuat, hetPhien, layDuLieu, thongBaoLoi } from '@/lib/api';
+import { dangNhap, dangXuat, guiLoi, hetPhien, layDuLieu, thongBaoLoi } from '@/lib/api';
 import { vn } from '@/lib/dinhdang';
 import type { DuLieu, KetQuaVao, Nguoi, YeuCau } from '@/lib/kieu';
 import { docPhien, luuPhien, xoaPhien } from '@/lib/luuma';
@@ -61,6 +62,17 @@ export default function Trang() {
 
   useEffect(() => { const p = docPhien(); if (p) { datPhien(p); void tai(p, {}); } else datKhoiDong(false); }, [tai]);
 
+  // Trang bị lỗi trên máy người dùng: báo vào nhật ký, mỗi lần mở trang tối đa 5 lỗi, bỏ qua lỗi của tiện ích trình duyệt
+  useEffect(() => {
+    if (!phien) return;
+    let n = 0;
+    const bao = (loi: string, nguon: string) => { if (nguon.includes(location.origin) && ++n <= 5) guiLoi(phien, 'trang', loi); };
+    const a = (e: ErrorEvent) => bao(`${e.message} (${e.filename.split('/').pop()}:${e.lineno}:${e.colno})`, e.filename);
+    const b = (e: PromiseRejectionEvent) => bao(thongBaoLoi(e.reason), String(e.reason?.stack ?? ''));
+    window.addEventListener('error', a); window.addEventListener('unhandledrejection', b);
+    return () => { window.removeEventListener('error', a); window.removeEventListener('unhandledrejection', b); };
+  }, [phien]);
+
   const vaoXong = (k: KetQuaVao, mk: string) => {
     datPhien(k.phien); datNguoi(k.nguoi); datLoiCua('');
     if (k.phaiDoi) { datDoiMk({ batBuoc: true, cu: mk }); datDangTai(false); return; }
@@ -94,7 +106,7 @@ export default function Trang() {
             )}
             {man === 'soLieu' && D && <>
               {D.giaLap && <div className="gia">Đang chạy bằng dữ liệu giả, giả định hôm nay là {vn(D.homNay)}. Không dùng số này để báo cáo.</div>}
-              {D.batDau && <div className="gia">Hệ thống nhận hồ sơ từ ngày {vn(D.batDau)}. Trước ngày đó chưa có số liệu.</div>}
+              {D.batDau && <div className="gia">Hệ thống nhận hồ sơ từ ngày {vn(D.batDau)}. {D.tap ? 'Hồ sơ tập không tính vào các số dưới đây.' : 'Trước ngày đó chưa có số liệu.'}</div>}
               <BoLoc D={D} ma={phien} phong={phong} dangTai={dangTai} loiTai={loiTai} tai={yc => void tai(phien, yc)} />
               <TongQuan D={D} />
               <NamChiSo ds={D.chiSo} />
@@ -107,6 +119,7 @@ export default function Trang() {
             </>}
             {daMoNhap && nguoi && <div hidden={man !== 'nhap'}><NhapHoSo key={nguoi.ten} phien={phien} nguoi={nguoi} daDoi={daDoi} baoLoi={baoLoi} /></div>}
             {man === 'taiKhoan' && nguoi?.quyen.taiKhoan && <TaiKhoan phien={phien} toi={nguoi.ten} baoLoi={baoLoi} />}
+            {man === 'nhatKy' && nguoi?.quyen.nhatKy && <NhatKy phien={phien} baoLoi={baoLoi} />}
           </div>
         )}
       </main>

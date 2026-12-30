@@ -22,7 +22,7 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
   const [tb, datTb] = useState({ loi: false, chu: '' });
   const lan = useRef(0), yc = useRef<{ loc: Loc; tim: string }>({ loc: 'mo', tim: '' }), dau = useRef<HTMLDivElement>(null);
   const nho = useRef<GiaTri>({}); // quầy của hồ sơ gần nhất, điền sẵn cho hồ sơ sau
-  const tatCa = nguoi.quyen.nhap === 'tatCa';
+  const tatCa = nguoi.quyen.nhap === 'tatCa', tap = !!K?.tap;
 
   const tai = useCallback(async (moi: Partial<{ loc: Loc; tim: string }>, danhMuc = false) => {
     const l = ++lan.current;
@@ -39,7 +39,7 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
   useEffect(() => { void tai({}, true); }, [tai]);
 
   const daLuu = (d: DongNhap, tiep: GiaTri | null = null) => {
-    datTb({ loi: false, chu: `✓ Đã lưu ${d.gt.ma || d.gt.thuTuc}: ${d.trangThai}.` });
+    datTb({ loi: false, chu: `✓ Đã lưu ${tap ? 'bản tập ' : ''}${d.gt.ma || d.gt.thuTuc}: ${d.trangThai}.` });
     if (!tatCa) nho.current = { quay: d.gt.quay };
     datMo(tiep ? { kieu: 'them', dau: tiep, so: Date.now() } : null);
     dau.current?.scrollIntoView({ block: 'start' });
@@ -55,22 +55,23 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
     <>
       <div ref={dau} />
       {K.giaLap && <div className="gia">Đang chạy bằng dữ liệu giả, giả định hôm nay là {vn(K.homNay)}. Hồ sơ nhập lúc này chỉ để tập, ngày nhận không được sau ngày đó.</div>}
-      {K.batDau && <div className="gia">Hệ thống nhận hồ sơ từ ngày {vn(K.batDau)}. Trước ngày đó chưa lưu được hồ sơ, có thể tải sẵn biểu mẫu Excel.</div>}
+      {K.tap ? <div className="gia"><b>Chế độ tập, tới hết ngày {vn(K.tap)}.</b> Hồ sơ nhập lúc này để làm quen: không tính vào số liệu và sẽ được xóa. Từ ngày {vn(K.batDau)} nhập hồ sơ thật.</div>
+        : K.batDau && <div className="gia">Hệ thống nhận hồ sơ từ ngày {vn(K.batDau)}. Trước ngày đó chưa lưu được hồ sơ, có thể tải sẵn biểu mẫu Excel.</div>}
       <section className="the" id="dauNhap">
         <h2>Nhập hồ sơ</h2>
         <div className="nut">
-          {K.batDau ? <TaiMau dm={dm} /> : <>
+          {K.batDau && !tap ? <TaiMau dm={dm} /> : <>
             <button type="button" className="chinh" onClick={() => moRa({ kieu: 'them', dau: nho.current, so: Date.now() })}>+ Thêm hồ sơ</button>
             <button type="button" onClick={() => moRa({ kieu: 'tep' })}>Nhập từ file Excel</button>
           </>}
         </div>
         {tb.chu && <p className={tb.loi ? 'loi' : 'xanh'} role="status">{tb.chu}</p>}
       </section>
-      {mo?.kieu === 'them' && <FormHoSo key={`${mo.so} ${K.homNay}`} phien={phien} nguoi={nguoi} dm={dm} homNay={K.homNay} dauTien={mo.dau} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
-      {mo?.kieu === 'sua' && <FormHoSo key={mo.h.dau} phien={phien} nguoi={nguoi} dm={dm} homNay={K.homNay} goc={mo.h} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
-      {mo?.kieu === 'tep' && <TaiTep phien={phien} dm={dm} toiDa={toiDa} caMinh={!tatCa} daGhi={() => { daDoi(); void tai({}); }} dong={() => datMo(null)} baoLoi={baoLoi} />}
+      {mo?.kieu === 'them' && <FormHoSo key={`${mo.so} ${K.homNay}`} phien={phien} tap={tap} nguoi={nguoi} dm={dm} homNay={K.homNay} dauTien={mo.dau} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
+      {mo?.kieu === 'sua' && <FormHoSo key={mo.h.dau} phien={phien} tap={tap} nguoi={nguoi} dm={dm} homNay={K.homNay} goc={mo.h} daLuu={daLuu} dong={() => datMo(null)} baoLoi={baoLoi} />}
+      {mo?.kieu === 'tep' && <TaiTep key={String(tap)} phien={phien} tap={tap} dm={dm} toiDa={toiDa} caMinh={!tatCa} daGhi={() => { daDoi(); void tai({}); }} dong={() => datMo(null)} baoLoi={baoLoi} />}
       <section className="the" id="dsNhap">
-        <h2>{tatCa ? 'Hồ sơ của Trung tâm' : 'Hồ sơ của tôi'}</h2>
+        <h2>Hồ sơ {tap && 'tập '}của {tatCa ? 'Trung tâm' : 'tôi'}</h2>
         <div className="locNhap" role="group" aria-label="Lọc hồ sơ">
           {LOC.map(([k, ten]) => <button key={k} type="button" aria-pressed={K.loc === k} onClick={() => void tai({ loc: k })}>{ten} ({so(K.dem[k])})</button>)}
         </div>
@@ -90,10 +91,10 @@ export default function NhapHoSo({ phien, nguoi, daDoi, baoLoi }: { phien: strin
                 {h.xong && !h.gt.tra && <button type="button" className="nhac" onClick={() => datNhanh({ dong: h.dong, viec: 'tra' })}>Đã trả dân</button>}
                 <button type="button" onClick={() => moRa({ kieu: 'sua', h })}>Sửa</button>
               </div>
-              {nhanh?.dong === h.dong && <CapNhatNhanh key={nhanh.viec + h.dau} viec={nhanh.viec} h={h} dm={dm} homNay={K.homNay} phien={phien} daLuu={d => daLuu(d)} dong={() => datNhanh(null)} baoLoi={baoLoi} />}
+              {nhanh?.dong === h.dong && <CapNhatNhanh key={nhanh.viec + h.dau} viec={nhanh.viec} h={h} dm={dm} homNay={K.homNay} phien={phien} tap={tap} daLuu={d => daLuu(d)} dong={() => datNhanh(null)} baoLoi={baoLoi} />}
             </li>
           ))}
-          {!K.ds.length && !dang && <li className="rong">{K.dem.tatCa ? 'Không có hồ sơ nào trong mục này.' : K.batDau ? 'Chưa có hồ sơ nào.' : 'Chưa có hồ sơ nào. Bấm Thêm hồ sơ hoặc Nhập từ file Excel để bắt đầu.'}</li>}
+          {!K.ds.length && !dang && <li className="rong">{K.dem.tatCa ? 'Không có hồ sơ nào trong mục này.' : K.batDau && !tap ? 'Chưa có hồ sơ nào.' : 'Chưa có hồ sơ nào. Bấm Thêm hồ sơ hoặc Nhập từ file Excel để bắt đầu.'}</li>}
         </ul>
       </section>
     </>

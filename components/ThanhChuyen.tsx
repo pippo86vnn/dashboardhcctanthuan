@@ -1,9 +1,9 @@
 import type { Nguoi } from '@/lib/kieu';
 
-export type Man = 'soLieu' | 'nhap' | 'taiKhoan';
+export type Man = 'soLieu' | 'nhap' | 'taiKhoan' | 'nhatKy';
 
 export default function ThanhChuyen({ nguoi, man, chon, doiMk, thoat }: { nguoi: Nguoi; man: Man; chon: (m: Man) => void; doiMk: () => void; thoat: () => void }) {
-  const muc: [Man, string, boolean][] = [['soLieu', 'Số liệu', true], ['nhap', 'Nhập hồ sơ', !!nguoi.quyen.nhap], ['taiKhoan', 'Tài khoản', nguoi.quyen.taiKhoan]];
+  const muc: [Man, string, boolean][] = [['soLieu', 'Số liệu', true], ['nhap', 'Nhập hồ sơ', !!nguoi.quyen.nhap], ['taiKhoan', 'Tài khoản', nguoi.quyen.taiKhoan], ['nhatKy', 'Nhật ký', !!nguoi.quyen.nhatKy]];
   return (
     <div className="thanh">
       <nav aria-label="Các phần của trang">

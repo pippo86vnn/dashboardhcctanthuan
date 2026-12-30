@@ -5,7 +5,7 @@ import type { DanhMuc, DongNhap, GiaTri } from '@/lib/kieu';
 import { maLan, Truong } from './FormHoSo';
 
 /** Ghi nhanh "Đã có kết quả" hoặc "Đã trả dân": chỉ hỏi những ô còn thiếu. */
-export default function CapNhatNhanh({ viec, h, dm, homNay, phien, daLuu, dong, baoLoi }: { viec: 'coKQ' | 'tra'; h: DongNhap; dm: DanhMuc; homNay: string; phien: string; daLuu: (d: DongNhap) => void; dong: () => void; baoLoi: (t: string) => boolean }) {
+export default function CapNhatNhanh({ viec, h, dm, homNay, phien, tap, daLuu, dong, baoLoi }: { viec: 'coKQ' | 'tra'; h: DongNhap; dm: DanhMuc; homNay: string; phien: string; tap: boolean; daLuu: (d: DongNhap) => void; dong: () => void; baoLoi: (t: string) => boolean }) {
   const [ngay, datNgay] = useState(homNay);
   const [shKQ, datShKQ] = useState(h.gt.shKQ);
   const [file, datFile] = useState(h.gt.file);
@@ -27,7 +27,7 @@ export default function CapNhatNhanh({ viec, h, dm, homNay, phien, daLuu, dong, 
     const chu = JSON.stringify(gt);
     if (lan.current.chu !== chu) lan.current = { chu, ma: maLan() };
     datDang(true); datLoi('');
-    try { daLuu(await luuHoSo(phien, { gt, lan: lan.current.ma, dong: h.dong, dau: h.dau })); }
+    try { daLuu(await luuHoSo(phien, { tap, gt, lan: lan.current.ma, dong: h.dong, dau: h.dau })); }
     catch (x) { const t = thongBaoLoi(x); if (!baoLoi(t)) datLoi(t); datDang(false); }
   }
   return (
@@ -42,7 +42,7 @@ export default function CapNhatNhanh({ viec, h, dm, homNay, phien, daLuu, dong, 
       </div>
       {viec === 'coKQ' && <label className="nho"><input type="checkbox" checked={traLuon} onChange={e => datTraLuon(e.target.checked)} />Đã trả cho dân cùng ngày</label>}
       <p className="loi" role="alert">{loi}</p>
-      <div className="nut"><button className="chinh" disabled={dang}>{dang ? 'Đang lưu...' : 'Lưu'}</button><button type="button" disabled={dang} onClick={dong}>Bỏ qua</button></div>
+      <div className="nut"><button className="chinh" disabled={dang}>{dang ? 'Đang lưu...' : tap ? 'Lưu bản tập' : 'Lưu'}</button><button type="button" disabled={dang} onClick={dong}>Bỏ qua</button></div>
     </form>
   );
 }

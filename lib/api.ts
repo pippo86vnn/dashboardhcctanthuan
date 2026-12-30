@@ -1,7 +1,14 @@
 import { DIA_CHI_API } from './cauhinh';
-import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaNhac, KetQuaVao, Loc, TaiKhoan, TepWord, XemTep, YeuCau } from './kieu';
+import type { DanhSachNhap, DemTep, DongNhap, DongTep, DuLieu, GiaTri, HoSo, KetQuaNhac, KetQuaVao, Loc, NhatKy, NhomNK, TaiKhoan, TepWord, XemTep, YeuCau } from './kieu';
 
 const CHO_TOI_DA = 90_000;
+
+/** Những lần không gọi được máy chủ, báo vào nhật ký ở lần gọi được kế tiếp. */
+let rot: { luc: string; soLan: number; loi: string } | null = null;
+function loiMang(ham: string, loi: string) {
+  if (ham !== 'baoLoi') rot = { luc: rot?.luc ?? new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), soLan: (rot?.soLan ?? 0) + 1, loi };
+  return new Error(loi);
+}
 
 /** Gọi doPost của Apps Script. Dùng text/plain để trình duyệt không hỏi trước (Apps Script không trả lời được OPTIONS). */
 async function goi<T>(ham: string, ma: string, yc: unknown, quaGio: string): Promise<T> {
@@ -12,11 +19,12 @@ async function goi<T>(ham: string, ma: string, yc: unknown, quaGio: string): Pro
       const r = await fetch(DIA_CHI_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ham, ma, yc }), credentials: 'omit', signal: dung.signal });
       chu = await r.text();
     } catch {
-      throw new Error(dung.signal.aborted ? quaGio : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+      throw loiMang(ham, dung.signal.aborted ? quaGio : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
     }
     let j: { ok: boolean; kq: T; loi?: string };
-    try { j = JSON.parse(chu); } catch { throw new Error('Máy chủ Google đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.'); }
+    try { j = JSON.parse(chu); } catch { throw loiMang(ham, 'Máy chủ Google đang bận hoặc trả về dữ liệu lạ. Thử lại sau ít phút.'); }
     if (!j.ok) throw new Error(j.loi || 'Có lỗi chưa rõ.');
+    if (rot && ma && ham !== 'dangXuat' && ham !== 'doiMatKhau') { const r = rot; rot = null; guiLoi(ma, 'mang', `${r.soLan} lần, lần đầu lúc ${r.luc}: ${r.loi.split('. ')[0]}`); }
     return j.kq;
   } finally { clearTimeout(hen); }
 }
@@ -33,12 +41,16 @@ export const doiMatKhau = (ma: string, cu: string, moi: string) => goi<KetQuaVao
 export const dsTaiKhoan = (ma: string) => goi<TaiKhoan[]>('dsTaiKhoan', ma, {}, CHAM);
 export const suaTaiKhoan = (ma: string, ten: string, viec: 'capLai' | 'khoa' | 'mo') => goi<{ matKhauTam: string; ds: TaiKhoan[] }>('suaTaiKhoan', ma, { ten, viec }, CHAM);
 
+export const layNhatKy = (ma: string, yc: { nhom: NhomNK; tim: string; ngay: string; tiep: NhatKy['tiep'] }) => goi<NhatKy>('layNhatKy', ma, yc, CHAM);
+/** Báo vào nhật ký lỗi xảy ra trên máy của người dùng. Gửi không được thì thôi. */
+export const guiLoi = (ma: string, loai: 'docFile' | 'mang' | 'trang', loi: string) => { goi('baoLoi', ma, { loai, loi }, CHAM).catch(() => {}); };
+
 export const layNhap = (ma: string, yc: { loc: Loc; tim: string; danhMuc?: boolean }) => goi<DanhSachNhap>('layNhap', ma, yc, CHAM);
 const CHUA_RO = 'Máy chủ phản hồi quá lâu, chưa rõ đã lưu hay chưa. Bấm lại nút lưu: hồ sơ không bị ghi hai lần.';
-/** lan: mã của một lần bấm lưu, gửi lại cùng mã thì máy chủ không ghi thêm lần nữa. */
-export const luuHoSo = (ma: string, yc: { gt: GiaTri; lan: string; dong?: number; dau?: string }) => goi<DongNhap>('luuHoSo', ma, yc, CHUA_RO);
-export const kiemTraTep = (ma: string, dong: DongTep[]) => goi<XemTep>('kiemTraTep', ma, { dong }, CHAM);
-export const ghiTep = (ma: string, dong: DongTep[], capNhat: boolean) => goi<{ them: number; sua: number; dem: DemTep }>('ghiTep', ma, { dong, capNhat }, 'Máy chủ phản hồi quá lâu, chưa rõ đã ghi hay chưa. Chọn lại file này để kiểm tra: dòng đã ghi sẽ hiện là đã có.');
+/** lan: mã của một lần bấm lưu, gửi lại cùng mã thì máy chủ không ghi thêm lần nữa. tap: màn hình đang ở chế độ tập, máy chủ đã chuyển chế độ thì từ chối. */
+export const luuHoSo = (ma: string, yc: { tap: boolean; gt: GiaTri; lan: string; dong?: number; dau?: string }) => goi<DongNhap>('luuHoSo', ma, yc, CHUA_RO);
+export const kiemTraTep = (ma: string, tap: boolean, dong: DongTep[]) => goi<XemTep>('kiemTraTep', ma, { tap, dong }, CHAM);
+export const ghiTep = (ma: string, tap: boolean, dong: DongTep[], capNhat: boolean) => goi<{ them: number; sua: number; dem: DemTep }>('ghiTep', ma, { tap, dong, capNhat }, 'Máy chủ phản hồi quá lâu, chưa rõ đã ghi hay chưa. Chọn lại file này để kiểm tra: dòng đã ghi sẽ hiện là đã có.');
 
 /** Lỗi do hết phiên: phải đăng nhập lại. */
 export const hetPhien = (t: string) => /^(Phiên đăng nhập|Mã truy cập)/.test(t);

@@ -13,6 +13,7 @@ export default function CuaVao({ dangTai, loi, vao }: { dangTai: boolean; loi: s
       <button className="chinh" disabled={dangTai}>{dangTai ? 'Đang vào...' : 'Đăng nhập'}</button>
       <p className="loi" role="alert">{loi}</p>
       <p className="mo">Quên mật khẩu: liên hệ người quản trị để cấp lại.</p>
+      <p className="mo">Hệ thống có ghi lại việc đăng nhập và thao tác của từng tài khoản để bảo trì.</p>
     </form>
   );
 }
