@@ -21,7 +21,10 @@ export interface KetQuaNhac { luc: string; canBo: string; loiXacNhan: string }
 export interface TepWord { ten: string; base64: string }
 
 export interface KetQuaVao { phien: string; nguoi: Nguoi; phaiDoi: boolean }
-export interface TaiKhoan { ten: string; hoTen: string; chucVu: string; vaiTro: string; khoa: boolean; matKhau: string; vao: string }
+/** Một đăng ký nhận tin Zalo đang chờ. ten: tên Zalo; duyet: false là chưa được duyệt trên web (lãnh đạo). */
+export interface ChoZalo { so: number; ten: string; duoi: string; luc: string; duyet: boolean }
+/** zalo.duoi: 4 ký tự cuối của chat id đang nhận tin, để trống khi chưa có. Máy chủ bản cũ không gửi zalo. */
+export interface TaiKhoan { ten: string; hoTen: string; chucVu: string; vaiTro: string; khoa: boolean; matKhau: string; vao: string; zalo?: { duoi: string; cho: ChoZalo[] } }
 
 export type NhomNK = '' | 'hoSo' | 'dangNhap' | 'baoCao' | 'zalo' | 'heThong' | 'loi';
 /** Một dòng nhật ký. ma: mã lỗi ngắn đã hiện cho cán bộ, để trống nếu không phải lỗi. */

@@ -39,7 +39,7 @@ export const dangNhap = (ten: string, mk: string) => goi<KetQuaVao>('dangNhap', 
 export const dangXuat = (ma: string) => goi<boolean>('dangXuat', ma, {}, CHAM);
 export const doiMatKhau = (ma: string, cu: string, moi: string) => goi<KetQuaVao>('doiMatKhau', ma, { cu, moi }, CHAM);
 export const dsTaiKhoan = (ma: string) => goi<TaiKhoan[]>('dsTaiKhoan', ma, {}, CHAM);
-export const suaTaiKhoan = (ma: string, ten: string, viec: 'capLai' | 'khoa' | 'mo') => goi<{ matKhauTam: string; ds: TaiKhoan[] }>('suaTaiKhoan', ma, { ten, viec }, CHAM);
+export const suaTaiKhoan = (ma: string, ten: string, viec: 'capLai' | 'khoa' | 'mo' | 'duyet' | 'tuChoi', so?: number) => goi<{ matKhauTam: string; bao?: string; ds: TaiKhoan[] }>('suaTaiKhoan', ma, { ten, viec, so }, CHAM);
 
 export const layNhatKy = (ma: string, yc: { nhom: NhomNK; tim: string; ngay: string; tiep: NhatKy['tiep'] }) => goi<NhatKy>('layNhatKy', ma, yc, CHAM);
 /** Báo vào nhật ký lỗi xảy ra trên máy của người dùng. Gửi không được thì thôi. */
